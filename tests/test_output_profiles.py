@@ -75,7 +75,7 @@ class OutputProfilesTest(unittest.TestCase):
         self.store.set_group_profile('지상파','mobile_vaapi')
         self.store.set_channel_profile('SBS','copy_video_aac')
         rows=self.store.playback_channels()
-        text=build_shyni_m3u(rows,'https://ff.example','hdhomerun',output_profile='copy',
+        text=build_shyni_m3u(rows,'https://ff.example','hdhomerun_ff',output_profile='copy',
                             profile_overrides=self.effective(),api_key='test-key',consumer_id='viewer')
         observed={}
         for line in text.splitlines():
@@ -85,7 +85,7 @@ class OutputProfilesTest(unittest.TestCase):
                 self.assertEqual(query['apikey'],['test-key'])
                 self.assertEqual(query['client'],['viewer'])
         self.assertEqual(observed,self.effective())
-        fixed=build_shyni_m3u(rows,'https://ff.example','hdhomerun',output_profile='mobile_cpu')
+        fixed=build_shyni_m3u(rows,'https://ff.example','hdhomerun_ff',output_profile='mobile_cpu')
         self.assertEqual(fixed.count('p=mobile_cpu'),4)
         self.assertNotIn('192.168.1.2',text)
 
@@ -94,8 +94,8 @@ class OutputProfilesTest(unittest.TestCase):
         self.store.set_group('Movie','즐겨찾기')
         self.store.set_logo('Movie','https://icons.example/movie.png')
         with sqlite3.connect(self.store.path) as c:
-            c.execute('ALTER TABLE hdhomerun_local_channel DROP COLUMN output_profile')
-            c.execute('DROP TABLE hdhomerun_group_profile')
+            c.execute('ALTER TABLE hdhomerun_ff_channel DROP COLUMN output_profile')
+            c.execute('DROP TABLE hdhomerun_ff_group_profile')
         reopened=ChannelStore(self.store.path)
         rows={c['channel_id']:c for c in reopened.list_channels()}
         self.assertEqual(rows['Movie']['group_name'],'즐겨찾기')

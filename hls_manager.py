@@ -37,7 +37,7 @@ class HLSManager:
     caller supplied channel IDs never become filesystem paths.
     """
 
-    DEFAULT_CACHE_ROOT = "/data/tmp/hdhomerun_hls"
+    DEFAULT_CACHE_ROOT = "/data/tmp/hdhomerun_ff_hls"
     CACHE_ROOT = DEFAULT_CACHE_ROOT
 
     PROFILES = ("copy", "copy_video_aac", "mobile_cpu", "mobile_1080", "mobile_vaapi", "mobile_nvenc")
@@ -192,7 +192,7 @@ class HLSManager:
             "warning",
             "-nostdin",
             "-user_agent",
-            "hdhomerun/hls-proxy",
+            "hdhomerun_ff/hls-proxy",
             "-i",
             source,
             "-map",

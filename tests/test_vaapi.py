@@ -104,5 +104,5 @@ class VaapiTest(unittest.TestCase):
             self.assertEqual(command[command.index('-threads')+1], '2')
             self.assertEqual(command[command.index('-c:a')+1], 'aac')
             self.assertTrue(HLSManager.encoding_summary('mobile_vaapi')['vaapi'])
-        text = build_shyni_m3u([{'channel_id':'test','name':'Test'}], 'http://ff.example', 'hdhomerun', output_profile='mobile_vaapi')
+        text = build_shyni_m3u([{'channel_id':'test','name':'Test'}], 'http://ff.example', 'hdhomerun_ff', output_profile='mobile_vaapi')
         self.assertIn('p=mobile_vaapi', text)

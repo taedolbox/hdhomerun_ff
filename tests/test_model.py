@@ -111,7 +111,7 @@ class ChannelStoreTest(unittest.TestCase):
         import sqlite3
         self.store.replace_preset_scan_channels('box', [self.scan_channel()])
         with sqlite3.connect(self.store.path) as connection:
-            connection.execute('ALTER TABLE hdhomerun_local_channel DROP COLUMN selected')
+            connection.execute('ALTER TABLE hdhomerun_ff_channel DROP COLUMN selected')
         rows = self.store.list_channels()
         self.assertEqual(len(rows), 1)
         self.assertTrue(rows[0]['selected'])

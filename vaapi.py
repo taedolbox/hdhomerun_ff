@@ -11,8 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DEVICE = '/dev/dri/renderD128'
-MANAGED_I965 = '/data/hdhomerun/vaapi/i965'
-LEGACY_MANAGED_I965 = '/data/hdhomerun_ff/vaapi/i965'
+MANAGED_I965 = '/data/hdhomerun_ff/vaapi/i965'
 DRIVERS = ('auto', 'i965', 'iHD')
 _lock = threading.Lock()
 _cache = {}
@@ -24,23 +23,14 @@ def validate_driver(driver):
     return driver
 
 
-def managed_i965_path():
-    """Return a managed i965 driver dir, including one left by hdhomerun_ff."""
-    for path in (MANAGED_I965, LEGACY_MANAGED_I965):
-        if Path(path, 'i965_drv_video.so').is_file():
-            return path
-    return None
-
-
 def environment(driver):
     """Apply driver overrides only to this plugin's FFmpeg subprocess."""
     validate_driver(driver)
     env = dict(os.environ)
     if driver != 'auto':
         env['LIBVA_DRIVER_NAME'] = driver
-        managed = managed_i965_path()
-        if driver == 'i965' and managed:
-            env['LIBVA_DRIVERS_PATH'] = managed
+        if driver == 'i965' and Path(MANAGED_I965, 'i965_drv_video.so').is_file():
+            env['LIBVA_DRIVERS_PATH'] = MANAGED_I965
     return env
 
 
@@ -75,7 +65,7 @@ def video_filter(options):
 def _key(driver):
     env = environment(driver)
     ffmpeg = shutil.which('ffmpeg') or ''
-    paths = [DEVICE, ffmpeg, str(Path(managed_i965_path() or MANAGED_I965, 'i965_drv_video.so'))]
+    paths = [DEVICE, ffmpeg, str(Path(MANAGED_I965, 'i965_drv_video.so'))]
     stats = []
     for path in paths:
         try:
@@ -102,10 +92,9 @@ def probe(driver='auto', *, force=False):
         cached = _cache.get(key)
         if not force and cached and time.monotonic() - cached[0] < (300 if cached[1]['available'] else 30):
             return dict(cached[1])
-        managed = managed_i965_path()
         result = {'available': False, 'checked': True, 'driver': driver,
                   'device': DEVICE, 'checked_at': datetime.now(timezone.utc).isoformat(),
-                  'managed_driver': bool(managed) and environment(driver).get('LIBVA_DRIVERS_PATH') == managed}
+                  'managed_driver': environment(driver).get('LIBVA_DRIVERS_PATH') == MANAGED_I965}
         ffmpeg = shutil.which('ffmpeg')
         if not ffmpeg:
             result['message'] = 'FFmpeg를 찾지 못했습니다.'

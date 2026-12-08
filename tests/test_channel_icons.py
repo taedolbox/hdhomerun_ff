@@ -69,7 +69,7 @@ class ChannelIconsTest(unittest.TestCase):
 
     def test_m3u_contains_effective_tvg_logo(self):
         self.store.save_group_rules(self.rules(custom_logo_url='/customlogo/custom.png'))
-        text=build_shyni_m3u(self.store.playback_channels(),'http://ff.example','hdhomerun')
+        text=build_shyni_m3u(self.store.playback_channels(),'http://ff.example','hdhomerun_ff')
         self.assertIn('tvg-logo="'+GITHUB_ASSETS+'custom.png"',text)
 
     def test_separate_catalog_links_custom_icons_to_master_and_aliases(self):

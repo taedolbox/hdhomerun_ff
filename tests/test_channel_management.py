@@ -109,7 +109,7 @@ class ChannelManagementTest(unittest.TestCase):
         self.store.replace_preset_scan_channels('box', [row])
         saved = self.store.get_channel('free')
         self.assertEqual(saved['epg_channel_id'], 'radio.example')
-        text = build_shyni_m3u(self.store.playback_channels(), 'https://ff.example','hdhomerun',epg_url='https://ff.example/epg.xml')
+        text = build_shyni_m3u(self.store.playback_channels(), 'https://ff.example','hdhomerun_ff',epg_url='https://ff.example/epg.xml')
         self.assertIn('tvg-id="radio.example"', text)
         self.assertIn('i=free', text)
         self.assertIn('x-tvg-url="https://ff.example/epg.xml"', text)
@@ -130,7 +130,7 @@ class ChannelManagementTest(unittest.TestCase):
         self.store.set_selected('free', False)
         with sqlite3.connect(self.store.path) as db:
             for column in ['name_override','epg_channel_id','epg_channel_name']:
-                db.execute('ALTER TABLE hdhomerun_local_channel DROP COLUMN ' + column)
+                db.execute('ALTER TABLE hdhomerun_ff_channel DROP COLUMN ' + column)
         saved = ChannelStore(self.store.path).get_channel('free')
         self.assertFalse(saved['selected'])
         self.assertEqual(saved['name'], 'MBC')

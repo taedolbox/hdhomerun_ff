@@ -102,7 +102,7 @@ class NvencTest(unittest.TestCase):
 
     def test_playlist_keeps_nvenc_profile_and_separate_cache_directory(self):
         self.assertEqual(normalise_output_profile('mobile_nvenc'), 'mobile_nvenc')
-        text = build_shyni_m3u([{'channel_id':'test','name':'Test'}], 'http://ff.example', 'hdhomerun', output_profile='mobile_nvenc')
+        text = build_shyni_m3u([{'channel_id':'test','name':'Test'}], 'http://ff.example', 'hdhomerun_ff', output_profile='mobile_nvenc')
         self.assertIn('p=mobile_nvenc', text)
         self.assertNotEqual(HLSManager.stream_directory('test','mobile_cpu'),
                             HLSManager.stream_directory('test','mobile_nvenc'))

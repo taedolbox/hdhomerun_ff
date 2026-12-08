@@ -17,12 +17,12 @@ def test_m3u_uses_proxy_and_never_source_url():
             'enabled': True,
         }],
         'https://ff.example/',
-        'hdhomerun',
+        'hdhomerun_ff',
         'PUBLIC',
         'mobile_cpu',
     )
     assert '#EXTM3U' in text
-    assert 'https://ff.example/hdhomerun/api/hls.m3u8?' in text
+    assert 'https://ff.example/hdhomerun_ff/api/hls.m3u8?' in text
     assert 'p=mobile_cpu' in text
     assert '192.168.1.10' not in text
 
@@ -36,7 +36,7 @@ def test_m3u_keeps_device_text_to_one_safe_line():
             'enabled': True,
         }],
         'https://ff.example/',
-        'hdhomerun',
+        'hdhomerun_ff',
     )
     lines = text.splitlines()
     assert len(lines) == 3

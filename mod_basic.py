@@ -216,16 +216,6 @@ class ModuleBasic(PluginModuleBase):
     def __init__(self, P):
         super(ModuleBasic, self).__init__(P, name='basic', first_menu='device')
 
-    def migration(self):
-        """Copy the old hdhomerun_ff DB once (settings, device, channels)."""
-        try:
-            from .migration import migrate_legacy
-            summary = migrate_legacy(setting_get=P.ModelSetting.get, setting_set=P.ModelSetting.set)
-            if summary:
-                logger.info('[hdhomerun] legacy hdhomerun_ff data migrated: %s', summary)
-        except Exception:
-            logger.exception('[hdhomerun] legacy migration failed')
-
     def plugin_load(self):
         """Prepare local state after FF has loaded the plugin settings."""
         try:
@@ -237,11 +227,11 @@ class ModuleBasic(PluginModuleBase):
                     P.ModelSetting.set('basic_transcode_delay_seconds', str(TRANSCODE_DEFAULTS['delay_seconds']))
                 P.ModelSetting.set('basic_startup_buffer_version', '1')
             _hls_options()
-            logger.info('[hdhomerun] local channel store is ready')
+            logger.info('[hdhomerun_ff] local channel store is ready')
         except Exception:
             # Do not make a failed optional initialization obscure FF's plugin
             # loader error; subsequent requests return the normal safe error.
-            logger.exception('[hdhomerun] plugin initialization failed')
+            logger.exception('[hdhomerun_ff] plugin initialization failed')
 
     def plugin_unload(self):
         """Terminate local encoders when FF unloads or reloads this plugin."""
@@ -356,7 +346,7 @@ class ModuleBasic(PluginModuleBase):
         except ValueError as exc:
             return Response(str(exc), status=400, mimetype='text/plain')
         except Exception as exc:
-            logger.exception('[hdhomerun] menu failed: %s', exc)
+            logger.exception('[hdhomerun_ff] menu failed: %s', exc)
             return Response(f'HDHomerun(taedolbox) menu error: {exc}', status=500, mimetype='text/plain')
 
     def process_ajax(self, sub, req):
@@ -702,7 +692,7 @@ class ModuleBasic(PluginModuleBase):
         except (HDHomeRunError, HDHomeRunControlError, PresetValidationError, ValueError) as exc:
             return jsonify({'ret': 'warning', 'msg': str(exc)})
         except Exception as exc:
-            logger.exception('[hdhomerun] ajax failed: %s', exc)
+            logger.exception('[hdhomerun_ff] ajax failed: %s', exc)
             return jsonify({'ret': 'danger', 'msg': '요청 처리 중 오류가 발생했습니다.'})
 
     def process_api(self, sub, req):
@@ -834,5 +824,5 @@ class ModuleBasic(PluginModuleBase):
         except ValueError:
             return Response('invalid request', status=400, mimetype='text/plain')
         except Exception as exc:
-            logger.exception('[hdhomerun] api failed: %s', exc)
+            logger.exception('[hdhomerun_ff] api failed: %s', exc)
             return Response('service unavailable', status=503, mimetype='text/plain')

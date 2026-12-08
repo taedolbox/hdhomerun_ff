@@ -100,12 +100,12 @@ class ChannelGroupsTest(unittest.TestCase):
     def test_existing_database_gets_rules_table_without_changing_channel_rows(self):
         self.store.replace_device_channels('box',[channel('KBS 1')])
         with sqlite3.connect(self.store.path) as conn:
-            before=conn.execute('SELECT * FROM hdhomerun_local_channel').fetchall()
-            conn.execute('DROP TABLE hdhomerun_group_rules')
+            before=conn.execute('SELECT * FROM hdhomerun_ff_channel').fetchall()
+            conn.execute('DROP TABLE hdhomerun_ff_group_rules')
         self.store.save_group_rules(self.rules)
         self.assertEqual(self.store.list_channels()[0]['group_name'],'지상파')
         with sqlite3.connect(self.store.path) as conn:
-            self.assertEqual(conn.execute('SELECT * FROM hdhomerun_local_channel').fetchall(),before)
+            self.assertEqual(conn.execute('SELECT * FROM hdhomerun_ff_channel').fetchall(),before)
 
     def test_shared_endpoint_is_read_only_and_connection_failure_keeps_cache(self):
         responses=[]
@@ -133,7 +133,7 @@ class ChannelGroupsTest(unittest.TestCase):
         self.store.save_group_rules(self.rules)
         rows=[channel('YTN','news'),channel('JTBC','jtbc'),channel('KBS 1','kbs'),channel('Unknown','unknown')]
         self.store.replace_device_channels('box',rows)
-        text=build_shyni_m3u(self.store.playback_channels(),'http://ff.example','hdhomerun')
+        text=build_shyni_m3u(self.store.playback_channels(),'http://ff.example','hdhomerun_ff')
         self.assertLess(text.index('group-title="지상파"'),text.index('group-title="종합편성"'))
         self.assertLess(text.index('group-title="종합편성"'),text.index('group-title="뉴스/경제"'))
         self.assertLess(text.index('group-title="뉴스/경제"'),text.index('group-title="그룹 없음"'))
@@ -148,7 +148,7 @@ class ChannelGroupsTest(unittest.TestCase):
         row=reopened.list_channels()[0]
         self.assertEqual(row['manual_group_name'],'내 즐겨찾기')
         self.assertEqual(row['group_name'],'내 즐겨찾기')
-        text=build_shyni_m3u(reopened.playback_channels(),'http://ff.example','hdhomerun')
+        text=build_shyni_m3u(reopened.playback_channels(),'http://ff.example','hdhomerun_ff')
         self.assertIn('group-title="내 즐겨찾기"',text)
         reopened.set_group('test','')
         self.assertEqual(reopened.get_channel('test')['group_name'],'지상파')
