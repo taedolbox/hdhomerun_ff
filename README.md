@@ -1,4 +1,4 @@
-# HDHomeRun (taedolbox)
+# hdhomerun(taedolbox)
 
 FF(FlaskFarm)에서 HDHomeRun 채널을 직접 읽고, Shyni 라이브 TV에 넣을 M3U/HLS 주소를 제공하는 플러그인입니다.
 

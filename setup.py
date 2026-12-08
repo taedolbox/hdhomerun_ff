@@ -11,7 +11,7 @@ setting = {
     'home_module': 'basic',
     'menu': {
         'uri': __package__,
-        'name': 'HDHomeRun (taedolbox)',
+        'name': 'hdhomerun(taedolbox)',
         'list': [
             {
                 'uri': 'basic',
