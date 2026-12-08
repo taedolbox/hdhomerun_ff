@@ -352,7 +352,7 @@ class ModuleBasic(PluginModuleBase):
             return Response(str(exc), status=400, mimetype='text/plain')
         except Exception as exc:
             logger.exception('[hdhomerun] menu failed: %s', exc)
-            return Response(f'hdhomerun(taedolbox) menu error: {exc}', status=500, mimetype='text/plain')
+            return Response(f'HDHomerun(taedolbox) menu error: {exc}', status=500, mimetype='text/plain')
 
     def process_ajax(self, sub, req):
         try:
