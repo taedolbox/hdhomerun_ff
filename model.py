@@ -26,7 +26,8 @@ except ImportError:
 
 
 def default_db_path() -> str:
-    return os.environ.get('HDHOMERUN_DB_PATH', '/data/db/hdhomerun.db')
+    # Must match FF's per-plugin DB: /data/db/<package_name>.db
+    return os.environ.get('HDHOMERUN_DB_PATH', '/data/db/hdhomerun_taedolbox.db')
 
 
 def legacy_db_path() -> str:

@@ -2,8 +2,8 @@
 
 FF(FlaskFarm)에서 HDHomeRun 채널을 직접 읽고, Shyni 라이브 TV에 넣을 M3U/HLS 주소를 제공하는 플러그인입니다.
 
-> **0.7.5-taedolbox.1 · 플러그인 이름 변경**
-> 설치 폴더와 주소가 `hdhomerun_ff`에서 `hdhomerun`으로 바뀌었습니다. 기존 `hdhomerun_ff`의 설정·장비·채널 DB는 첫 실행 때 `hdhomerun`으로 한 번만 자동 이전됩니다. 기존 `hdhomerun`(flaskfarm 1.0.1) 플러그인은 먼저 삭제한 뒤 설치하세요.
+> **0.7.5-taedolbox.2 · 플러그인 이름 변경**
+> 설치 폴더와 주소가 `hdhomerun_ff`에서 `hdhomerun_taedolbox`로 바뀌었습니다. 기존 `hdhomerun_ff`의 설정·장비·채널 DB는 첫 실행 때 `hdhomerun_taedolbox`로 한 번만 자동 이전됩니다. 공식 `hdhomerun`(flaskfarm 1.0.1) 플러그인과 이름이 겹치지 않도록 별도 이름을 사용합니다.
 
 ## 0.7.5 · EPG 매칭 전체 초기화
 
@@ -23,7 +23,7 @@ FF(FlaskFarm)에서 HDHomeRun 채널을 직접 읽고, Shyni 라이브 TV에 넣
 
 **장비 / 채널**에서 MyEPG의 XMLTV 주소를 불러온 뒤 사용할 채널의 EPG를 연결하세요. **재생 / API → Shyni XMLTV EPG → 주소 복사**에서 받은 주소를 Shyni 라이브 TV의 XMLTV EPG에 등록하고 채널 목록과 편성표를 새로고침하면 됩니다.
 
-`/hdhomerun/api/epg_shyni.xml`은 현재 M3U에 포함되고 EPG가 연결된 채널의 편성표를 제공합니다. XMLTV의 채널 ID는 M3U의 `tvg-id`와 일치하며, M3U에도 이 EPG 주소가 들어갑니다. 예전에 `/hdhomerun/api/epg.xml`을 직접 등록했다면 위의 새 주소로 바꾸세요.
+`/hdhomerun_taedolbox/api/epg_shyni.xml`은 현재 M3U에 포함되고 EPG가 연결된 채널의 편성표를 제공합니다. XMLTV의 채널 ID는 M3U의 `tvg-id`와 일치하며, M3U에도 이 EPG 주소가 들어갑니다. 예전에 `/hdhomerun_taedolbox/api/epg.xml`을 직접 등록했다면 위의 새 주소로 바꾸세요.
 
 ## 0.7.1 · 미리보기 메뉴 복귀 및 EPG 처리 보완
 
@@ -78,7 +78,7 @@ EPG는 최초 불러오기에 성공한 파일을 로컬에 캐시합니다. 이
 
 예를 들어 기본 출력을 `원본 유지`로 저장하고, `지상파` 그룹은 `VAAPI 변환`, `스포츠` 그룹은 `원본 유지`로 저장하면 지상파만 변환하고 다른 방송은 원본으로 봅니다. 특정 스포츠 채널을 CPU 변환으로 지정하면 그 채널은 채널별 설정이 우선합니다. VAAPI·NVIDIA 지정은 해당 서버의 실제 변환 검사를 통과해야 저장할 수 있습니다. 화질·비트레이트 옵션은 변환 채널에 공통으로 사용합니다.
 
-**혼합 출력에는 반드시 Shyni 기본 M3U(`/hdhomerun/api/m3u_shyni`)를 사용하세요.** 기존 VAAPI·CPU·NVIDIA·원본 전용 M3U는 모든 채널을 해당 방식으로 고정하므로 개별 지정을 반영하지 않습니다. 출력 지정을 바꾼 뒤에는 Shyni에서 M3U 채널 목록을 새로고침하고 다시 재생하세요. 재생 중인 채널의 출력은 목록을 갱신하기 전까지 유지됩니다. 새로 업데이트한 설치본은 기존 기본 출력을 그대로 유지하며 그룹/채널 지정을 자동으로 추가하지 않습니다.
+**혼합 출력에는 반드시 Shyni 기본 M3U(`/hdhomerun_taedolbox/api/m3u_shyni`)를 사용하세요.** 기존 VAAPI·CPU·NVIDIA·원본 전용 M3U는 모든 채널을 해당 방식으로 고정하므로 개별 지정을 반영하지 않습니다. 출력 지정을 바꾼 뒤에는 Shyni에서 M3U 채널 목록을 새로고침하고 다시 재생하세요. 재생 중인 채널의 출력은 목록을 갱신하기 전까지 유지됩니다. 새로 업데이트한 설치본은 기존 기본 출력을 그대로 유지하며 그룹/채널 지정을 자동으로 추가하지 않습니다.
 
 `원본 유지(copy)`는 영상·음성을 재인코딩하지 않고 HLS로 제공합니다. 영상은 원본으로 유지하고 음성만 AAC로 바꾸려면 `영상 원본 · 음성 AAC`를 선택할 수 있습니다.
 
