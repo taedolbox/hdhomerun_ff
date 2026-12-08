@@ -94,7 +94,7 @@ class OutputProfilesTest(unittest.TestCase):
         self.store.set_group('Movie','즐겨찾기')
         self.store.set_logo('Movie','https://icons.example/movie.png')
         with sqlite3.connect(self.store.path) as c:
-            c.execute('ALTER TABLE hdhomerun_channel DROP COLUMN output_profile')
+            c.execute('ALTER TABLE hdhomerun_local_channel DROP COLUMN output_profile')
             c.execute('DROP TABLE hdhomerun_group_profile')
         reopened=ChannelStore(self.store.path)
         rows={c['channel_id']:c for c in reopened.list_channels()}

@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """One-time migration from the old ``hdhomerun_ff`` plugin database.
 
-The plugin was renamed from ``hdhomerun_ff`` to ``hdhomerun_taedolbox`` so the
-install folder, FF blueprint and settings DB share a single name (the plain
-``hdhomerun`` name is already taken by the official flaskfarm plugin).
-Existing installs keep their device profile, scanned channels, groups and EPG
-settings by copying the old DB once (guarded by a marker row).
+The plugin was renamed from ``hdhomerun_ff`` to ``hdhomerun`` so the install
+folder, FF blueprint and settings DB share a single name.  Existing installs
+keep their device profile, scanned channels, groups and EPG settings by
+copying the old DB once (guarded by a marker row).  Channel/device rows use
+``hdhomerun_local_*`` tables so they never collide with the official
+flaskfarm ``hdhomerun`` plugin's ``hdhomerun_channel`` table.
 """
 from __future__ import annotations
 
@@ -15,17 +16,17 @@ import sqlite3
 MARKER_KEY = 'hdhomerun_migration_version'
 MARKER_VERSION = '1'
 
-SETTING_TABLE = 'hdhomerun_taedolbox_setting'
+SETTING_TABLE = 'hdhomerun_setting'
 OLD_SETTING_TABLE = 'hdhomerun_ff_setting'
 OLD_TO_NEW_TABLES = {
-    'hdhomerun_ff_channel': 'hdhomerun_channel',
-    'hdhomerun_ff_device': 'hdhomerun_device',
+    'hdhomerun_ff_channel': 'hdhomerun_local_channel',
+    'hdhomerun_ff_device': 'hdhomerun_local_device',
     'hdhomerun_ff_group_rules': 'hdhomerun_group_rules',
     'hdhomerun_ff_group_profile': 'hdhomerun_group_profile',
 }
 
 SETTING_DDL = (
-    'CREATE TABLE IF NOT EXISTS hdhomerun_taedolbox_setting ('
+    'CREATE TABLE IF NOT EXISTS hdhomerun_setting ('
     'id INTEGER NOT NULL PRIMARY KEY, '
     'key VARCHAR NOT NULL UNIQUE, '
     'value VARCHAR NOT NULL)'
@@ -113,7 +114,7 @@ def migrate_legacy(new_path=None, old_path=None, setting_get=None, setting_set=N
                 try:
                     target.execute(SETTING_DDL)
                     target.executemany(
-                        'INSERT OR REPLACE INTO hdhomerun_taedolbox_setting (key, value) VALUES (?, ?)',
+                        'INSERT OR REPLACE INTO hdhomerun_setting (key, value) VALUES (?, ?)',
                         [*settings, (MARKER_KEY, MARKER_VERSION)],
                     )
                     target.commit()

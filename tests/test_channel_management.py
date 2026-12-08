@@ -130,7 +130,7 @@ class ChannelManagementTest(unittest.TestCase):
         self.store.set_selected('free', False)
         with sqlite3.connect(self.store.path) as db:
             for column in ['name_override','epg_channel_id','epg_channel_name']:
-                db.execute('ALTER TABLE hdhomerun_channel DROP COLUMN ' + column)
+                db.execute('ALTER TABLE hdhomerun_local_channel DROP COLUMN ' + column)
         saved = ChannelStore(self.store.path).get_channel('free')
         self.assertFalse(saved['selected'])
         self.assertEqual(saved['name'], 'MBC')

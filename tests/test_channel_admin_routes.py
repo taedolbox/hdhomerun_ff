@@ -46,7 +46,7 @@ class AdminRoutesTest(unittest.TestCase):
         framework.PluginModuleBase = type('PluginModuleBase', (), {})
         framework.ToolUtil = types.SimpleNamespace(make_apikey_url=lambda path: path + '?apikey=test-only-key')
         setup = types.ModuleType(name + '.setup')
-        setup.P = types.SimpleNamespace(package_name='hdhomerun_taedolbox', ModelSetting=Settings)
+        setup.P = types.SimpleNamespace(package_name='hdhomerun', ModelSetting=Settings)
         setup.logger = logging.getLogger('hdhr-test')
         sys.modules[name + '.setup'] = setup
         with patch.dict(sys.modules, {'plugin': framework}):
@@ -64,7 +64,7 @@ class AdminRoutesTest(unittest.TestCase):
         self.running = False
         self.module._PRESET_SCAN_RUNNER = types.SimpleNamespace(status=lambda:{'running':self.running})
         self.instance = object.__new__(self.module.ModuleBasic);self.instance.name='basic'
-        self.app = Flask(__name__,template_folder=str(root/'templates'),static_folder=str(root/'static'),static_url_path='/hdhomerun_taedolbox/static')
+        self.app = Flask(__name__,template_folder=str(root/'templates'),static_folder=str(root/'static'),static_url_path='/hdhomerun/static')
         self.app.jinja_loader = ChoiceLoader([self.app.jinja_loader,DictLoader({'base.html':'{% block content %}{% endblock %}'})])
         self.app.add_url_rule('/ajax/<sub>',endpoint='ajax',view_func=lambda sub:self.instance.process_ajax(sub,request),methods=['GET','POST'])
         self.app.add_url_rule('/menu/<sub>',endpoint='menu',view_func=lambda sub:self.instance.process_menu(sub,request))
@@ -108,12 +108,12 @@ class AdminRoutesTest(unittest.TestCase):
         html=response.get_data(as_text=True)
         self.assertIn('&lt;script&gt;',html)
         self.assertNotIn('<script>alert("name")</script>',html)
-        self.assertIn('/hdhomerun_taedolbox/static/vendor/hls.light.min.js',html)
-        with patch.object(self.module.ToolUtil,'make_apikey_url',return_value='http://internal:9999/hdhomerun_taedolbox/api/preview.m3u8?apikey=test-only-key'):
+        self.assertIn('/hdhomerun/static/vendor/hls.light.min.js',html)
+        with patch.object(self.module.ToolUtil,'make_apikey_url',return_value='http://internal:9999/hdhomerun/api/preview.m3u8?apikey=test-only-key'):
             proxied=self.client.get('/menu/preview?i=free').get_data(as_text=True)
         self.assertNotIn('http://internal:9999',proxied)
         self.assertEqual(response.headers['Cache-Control'],'no-store')
-        with self.client.get('/hdhomerun_taedolbox/static/vendor/hls.light.min.js') as bundle:
+        with self.client.get('/hdhomerun/static/vendor/hls.light.min.js') as bundle:
             self.assertEqual(bundle.status_code,200)
         device=self.client.get('/menu/device')
         self.assertEqual(device.status_code,200)
@@ -129,7 +129,7 @@ class AdminRoutesTest(unittest.TestCase):
     def test_missing_preview_channel_redirects_to_device_and_repairs_recent_menu(self):
         response=self.client.get('/menu/preview')
         self.assertEqual(response.status_code,302)
-        self.assertTrue(response.headers['Location'].endswith('/hdhomerun_taedolbox/basic/device'))
+        self.assertTrue(response.headers['Location'].endswith('/hdhomerun/basic/device'))
         Settings.set('recent_menu_plugin','basic|preview')
         self.instance.plugin_load()
         self.assertEqual(Settings.get('recent_menu_plugin'),'basic|device')
@@ -141,7 +141,7 @@ class AdminRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         self.assertIn('hls_segment.ts',response.get_data(as_text=True))
         segment=next(line for line in response.get_data(as_text=True).splitlines() if line and not line.startswith('#'))
-        self.assertTrue(segment.startswith('/hdhomerun_taedolbox/api/hls_segment.ts'))
+        self.assertTrue(segment.startswith('/hdhomerun/api/hls_segment.ts'))
         self.assertFalse(self.store.get_channel('free')['selected'])
         self.assertEqual(self.store.playback_channels(),[])
 
@@ -154,7 +154,7 @@ class AdminRoutesTest(unittest.TestCase):
         response=self.client.get('/api/m3u_shyni?apikey=test-only-key')
         text=response.get_data(as_text=True)
         self.assertIn('tvg-id="radio.example"',text)
-        self.assertIn('x-tvg-url="http://localhost/hdhomerun_taedolbox/api/epg_shyni.xml?apikey=test-only-key"',text)
+        self.assertIn('x-tvg-url="http://localhost/hdhomerun/api/epg_shyni.xml?apikey=test-only-key"',text)
         self.assertNotIn('test-source-secret',text)
         with self.client.get('/api/epg.xml') as epg:
             self.assertEqual(epg.status_code,200)
@@ -205,7 +205,7 @@ class AdminRoutesTest(unittest.TestCase):
             with sqlite3.connect(self.store.path) as db:
                 db.row_factory = sqlite3.Row
                 return {row['channel_id']: {key: row[key] for key in row.keys() if key != 'updated_time'}
-                        for row in db.execute('SELECT * FROM hdhomerun_channel')}
+                        for row in db.execute('SELECT * FROM hdhomerun_local_channel')}
 
         before = stored_rows()
         route = '/ajax/reset_epg_matches'
@@ -343,5 +343,5 @@ class AdminRoutesTest(unittest.TestCase):
         self.seed_epg()
         response = self.client.get('/menu/playback')
         self.assertEqual(response.status_code, 200)
-        self.assertIn('/hdhomerun_taedolbox/api/epg_shyni.xml?apikey=test-only-key', response.text)
+        self.assertIn('/hdhomerun/api/epg_shyni.xml?apikey=test-only-key', response.text)
         self.assertIn('id="hdhr_epg_copy_url"', response.text)

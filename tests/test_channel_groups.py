@@ -100,12 +100,12 @@ class ChannelGroupsTest(unittest.TestCase):
     def test_existing_database_gets_rules_table_without_changing_channel_rows(self):
         self.store.replace_device_channels('box',[channel('KBS 1')])
         with sqlite3.connect(self.store.path) as conn:
-            before=conn.execute('SELECT * FROM hdhomerun_channel').fetchall()
+            before=conn.execute('SELECT * FROM hdhomerun_local_channel').fetchall()
             conn.execute('DROP TABLE hdhomerun_group_rules')
         self.store.save_group_rules(self.rules)
         self.assertEqual(self.store.list_channels()[0]['group_name'],'지상파')
         with sqlite3.connect(self.store.path) as conn:
-            self.assertEqual(conn.execute('SELECT * FROM hdhomerun_channel').fetchall(),before)
+            self.assertEqual(conn.execute('SELECT * FROM hdhomerun_local_channel').fetchall(),before)
 
     def test_shared_endpoint_is_read_only_and_connection_failure_keeps_cache(self):
         responses=[]

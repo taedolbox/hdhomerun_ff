@@ -325,7 +325,7 @@
               <span class="hdhr-channel-group-name small">{{ channel.group_name }}</span>
               <span class="hdhr-channel-profile-summary small">{{ output_profile_labels[channel.effective_output_profile] }}</span>
               <div class="hdhr-channel-actions">
-                {% if not channel.encrypted %}<a class="btn btn-sm btn-outline-success" href="/{{ package_name }}/basic/preview?i={{ channel.channel_id|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="{{ channel.name }} 새 창 재생">재생</a><button type="button" class="btn btn-sm btn-outline-success hdhr-channel-popup-play" data-preview-url="/{{ package_name }}/basic/preview?i={{ channel.channel_id|urlencode }}&autoplay=1" data-channel-key="{{ channel.channel_id }}" aria-label="{{ channel.name }} 팝업으로 바로 재생">팝업 재생</button>{% endif %}
+                {% if not channel.encrypted %}<a class="btn btn-sm btn-outline-success" href="/{{ package_name }}/basic/preview?i={{ channel.channel_id|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="{{ channel.name }} 새 창 재생">재생</a><button type="button" class="btn btn-sm btn-outline-success hdhr-channel-popup-play" data-preview-url="/{{ package_name }}/basic/preview?i={{ channel.channel_id|urlencode }}&popup=1" data-channel-key="{{ channel.channel_id }}" aria-label="{{ channel.name }} 팝업으로 바로 재생">팝업 재생</button>{% endif %}
                 <button type="button" class="btn btn-sm btn-outline-secondary hdhr-channel-toggle" aria-expanded="false" aria-controls="{{ panel_id }}">설정</button>
               </div>
             </div>
@@ -408,7 +408,7 @@
     var left=Math.max(0, Math.floor(((window.screen.availWidth || width) - width) / 2));
     var top=Math.max(0, Math.floor(((window.screen.availHeight || height) - height) / 2));
     var popup=window.open(url, 'hdhr_play_'+key,
-      'popup=yes,width='+width+',height='+height+',left='+left+',top='+top+',resizable=yes,scrollbars=yes');
+      'popup=yes,width='+width+',height='+height+',left='+left+',top='+top+',resizable=yes,scrollbars=no');
     if(!popup){
       alert('팝업이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.');
       return;

@@ -336,9 +336,14 @@ class ModuleBasic(PluginModuleBase):
                 query = urlsplit(_api_url(path)).query
                 url = path + ('?' + query if query else '')
                 url += ('&' if '?' in url else '?') + urlencode({'i': channel['channel_id']})
-                autoplay = str(req.args.get('autoplay') or '').lower() in ('1', 'true', 'yes', 'on')
+                popup = str(req.args.get('popup') or '').lower() in ('1', 'true', 'yes', 'on')
+                if popup:
+                    # Video-only window: no titles, status text or forms.
+                    return Response(render_template(f'{P.package_name}_play.html', channel=channel,
+                        package_name=P.package_name, preview_url=url), mimetype='text/html',
+                        headers={'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'})
                 return Response(render_template(f'{P.package_name}_preview.html', channel=channel,
-                    package_name=P.package_name, preview_url=url, autoplay=autoplay,
+                    package_name=P.package_name, preview_url=url,
                     epg_channels=EPGCache().snapshot((P.ModelSetting.get('basic_epg_url') or '').strip()).get('channels', [])), mimetype='text/html',
                     headers={'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'})
             sub = sub or 'device'

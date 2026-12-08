@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{{ channel.name }}</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+</style></head><body>
+<video id="player" controls autoplay playsinline preload="auto"></video>
+<script src="/{{ package_name }}/static/vendor/hls.light.min.js?v=1.6.13"></script>
+<script>
+(function(){
+  'use strict';
+  var source={{ preview_url|tojson }};
+  var video=document.getElementById('player'),hls=null;
+  function play(){var promise=video.play();if(promise&&promise.catch)promise.catch(function(){});}
+  function stop(){if(hls){hls.destroy();hls=null;}video.pause();video.removeAttribute('src');video.load();}
+  if(window.Hls && Hls.isSupported()){
+    hls=new Hls({manifestLoadingTimeOut:60000,levelLoadingTimeOut:60000,fragLoadingTimeOut:30000,manifestLoadingMaxRetry:1,enableWorker:true});
+    hls.loadSource(source);hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED,play);
+    hls.on(Hls.Events.ERROR,function(event,data){if(data.fatal){if(hls){hls.destroy();hls=null;}}});
+    play();
+  }else if(video.canPlayType('application/vnd.apple.mpegurl')){
+    video.src=source;play();
+  }
+  window.addEventListener('pagehide',stop);
+})();
+</script></body></html>
